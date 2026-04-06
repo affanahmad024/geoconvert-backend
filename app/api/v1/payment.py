@@ -28,11 +28,11 @@ def get_payment_config():
     """Get Razorpay public key for frontend"""
     return {
         "razorpay_key_id": settings.RAZORPAY_KEY_ID,
-        "currency": "INR",
+        "currency": settings.PAYMENT_CURRENCY,
         "tiers": {
-            "basic": {"price": settings.BASIC_TIER_PRICE, "limit": settings.BASIC_TIER_LIMIT},
-            "pro": {"price": settings.PRO_TIER_PRICE, "limit": settings.PRO_TIER_LIMIT},
-            "premium": {"price": settings.PREMIUM_TIER_PRICE, "limit": "Unlimited"}
+            UserTier.BASIC.value: {"price": settings.BASIC_TIER_PRICE, "limit": settings.BASIC_TIER_LIMIT},
+            UserTier.PRO.value: {"price": settings.PRO_TIER_PRICE, "limit": settings.PRO_TIER_LIMIT},
+            UserTier.PREMIUM.value: {"price": settings.PREMIUM_TIER_PRICE, "limit": "Unlimited"},
         }
     }
 
@@ -58,7 +58,7 @@ def create_order(
         # Create Razorpay order
         razorpay_order = razorpay_client.order.create({
             "amount": amount,
-            "currency": "INR",
+            "currency": settings.PAYMENT_CURRENCY,
             "notes": {
                 "user_id": current_user.id,
                 "tier": tier,
@@ -71,7 +71,7 @@ def create_order(
             user_id=current_user.id,
             razorpay_order_id=razorpay_order['id'],
             amount=amount,
-            currency="INR",
+            currency=settings.PAYMENT_CURRENCY,
             tier=tier,
             status=PaymentStatus.PENDING
         )
@@ -82,7 +82,7 @@ def create_order(
         return OrderResponse(
             order_id=razorpay_order['id'],
             amount=amount,
-            currency="INR",
+            currency=settings.PAYMENT_CURRENCY,
             tier=tier,
             razorpay_key_id=settings.RAZORPAY_KEY_ID
         )

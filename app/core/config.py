@@ -1,14 +1,14 @@
-from typing import List, Union
+from typing import List, Optional, Union
 from pydantic import AnyHttpUrl, validator
 from pydantic_settings import BaseSettings
 
 class Settings(BaseSettings):
     PROJECT_NAME: str = "GeoConvert"
     API_V1_STR: str = "/api/v1"
-    SECRET_KEY: str = "CHANGE_THIS_TO_A_SECURE_SECRET_KEY"
+    SECRET_KEY: str                          # required — no default, app fails to start if missing
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
 
-    # Database
+    # Database — all required, no defaults
     POSTGRES_SERVER: str
     POSTGRES_USER: str
     POSTGRES_PASSWORD: str
@@ -32,14 +32,15 @@ class Settings(BaseSettings):
             return v
         raise ValueError(v)
 
-    # File Storage
-    UPLOAD_DIR: str = "./uploads"
-    PROCESSED_DIR: str = "./processed"
+    # Conversion thresholds
+    SMALL_FILE_THRESHOLD: int = 10000       # rows — process inline and stream back immediately
+    RESULT_CACHE_TTL_MINUTES: int = 10      # how long large-file results live in memory
 
-    # Razorpay Payment Gateway
-    RAZORPAY_KEY_ID: str = "your_razorpay_key_id_here"
-    RAZORPAY_KEY_SECRET: str = "your_razorpay_key_secret_here"
-    RAZORPAY_WEBHOOK_SECRET: str = "your_razorpay_webhook_secret_here"
+    # Razorpay Payment Gateway — all required, no defaults
+    PAYMENT_CURRENCY: str = "INR"
+    RAZORPAY_KEY_ID: str
+    RAZORPAY_KEY_SECRET: str
+    RAZORPAY_WEBHOOK_SECRET: str
 
     # Pricing Configuration (in INR per month)
     BASIC_TIER_PRICE: int = 299
@@ -52,22 +53,22 @@ class Settings(BaseSettings):
     PRO_TIER_LIMIT: int = 100000
     PREMIUM_TIER_LIMIT: int = -1  # -1 means unlimited
 
-    # Email Service (Mailjet)
-    MAILJET_API_KEY: str = ""
-    MAILJET_SECRET_KEY: str = ""
-    MAILJET_FROM_EMAIL: str = "noreply@geoconvert.com"
-    MAILJET_FROM_NAME: str = "GeoConvert"
+    # Email Service (Mailjet) — optional, empty string disables email sending
+    MAILJET_API_KEY: str
+    MAILJET_SECRET_KEY: str
+    MAILJET_FROM_EMAIL: str
+    MAILJET_FROM_NAME: str
 
     # Email Verification
     EMAIL_VERIFICATION_EXPIRE_MINUTES: int = 1440  # 24 hours
     PASSWORD_RESET_EXPIRE_MINUTES: int = 60  # 1 hour
 
     # Frontend URL (for email links)
-    FRONTEND_URL: str = "http://localhost:5173"
+    FRONTEND_URL: str
 
-    # Google OAuth
-    GOOGLE_CLIENT_ID: str = "your_google_client_id_here"
-    GOOGLE_CLIENT_SECRET: str = "your_google_client_secret_here"
+    # Google OAuth — optional feature, None disables it
+    GOOGLE_CLIENT_ID: Optional[str] = None
+    GOOGLE_CLIENT_SECRET: Optional[str] = None
     GOOGLE_REDIRECT_URI: str = "http://localhost:8000/api/v1/auth/google/callback"
 
     class Config:

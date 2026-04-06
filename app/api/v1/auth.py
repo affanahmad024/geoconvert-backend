@@ -12,21 +12,22 @@ from app.core import security
 from app.core.config import settings
 from app.crud import user as crud_user
 from app.schemas.token import Token
-from app.db.models import User
+from app.db.models import User, UserTier
 
 router = APIRouter()
 
-# Initialize OAuth client
+# Initialize OAuth client — only registered if credentials are configured
 oauth = OAuth()
-oauth.register(
-    name='google',
-    client_id=settings.GOOGLE_CLIENT_ID,
-    client_secret=settings.GOOGLE_CLIENT_SECRET,
-    server_metadata_url='https://accounts.google.com/.well-known/openid-configuration',
-    client_kwargs={
-        'scope': 'openid email profile'
-    }
-)
+if settings.GOOGLE_CLIENT_ID and settings.GOOGLE_CLIENT_SECRET:
+    oauth.register(
+        name='google',
+        client_id=settings.GOOGLE_CLIENT_ID,
+        client_secret=settings.GOOGLE_CLIENT_SECRET,
+        server_metadata_url='https://accounts.google.com/.well-known/openid-configuration',
+        client_kwargs={
+            'scope': 'openid email profile'
+        }
+    )
 
 @router.post("/login", response_model=Token)
 def login_access_token(
@@ -52,9 +53,8 @@ def login_access_token(
 
 @router.get("/google/login")
 async def google_login(request: Request):
-    """
-    Initiate Google OAuth login flow
-    """
+    if not settings.GOOGLE_CLIENT_ID:
+        raise HTTPException(status_code=501, detail="Google OAuth is not configured")
     redirect_uri = settings.GOOGLE_REDIRECT_URI
     return await oauth.google.authorize_redirect(request, redirect_uri)
 
@@ -97,7 +97,7 @@ async def google_callback(request: Request, db: Session = Depends(deps.get_db)):
                 hashed_password="",  # OAuth users don't use password auth
                 is_active=True,
                 is_email_verified=True,  # Auto-verify OAuth users
-                tier="free"
+                tier=UserTier.FREE.value
             )
             db.add(user)
             db.commit()
