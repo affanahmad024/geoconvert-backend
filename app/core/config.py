@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     # Conversion thresholds
     SMALL_FILE_THRESHOLD: int = 10000       # rows — process inline and stream back immediately
     RESULT_CACHE_TTL_MINUTES: int = 10      # how long large-file results live in memory
+    MAX_UPLOAD_SIZE_MB: int = 50            # maximum file upload size in megabytes
 
     # Razorpay Payment Gateway — all required, no defaults
     PAYMENT_CURRENCY: str = "INR"

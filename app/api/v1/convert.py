@@ -3,16 +3,26 @@ import threading
 from datetime import datetime, timedelta
 
 import pandas as pd
-from fastapi import UploadFile, File, APIRouter, Depends, HTTPException, BackgroundTasks
+from fastapi import UploadFile, File, APIRouter, Depends, HTTPException, BackgroundTasks, Request
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.api import deps
 from app.core.config import settings
+from app.core.limiter import limiter
 from app.db.models import User, ConversionJob, JobStatus
 from app.schemas.job import Job
 from app.services.file_service import process_file
 from app.services.usage_service import check_usage_limit, track_usage
+
+ALLOWED_CONTENT_TYPES = {
+    "text/csv",
+    "text/plain",
+    "application/csv",
+    "application/vnd.ms-excel",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "application/octet-stream",  # generic fallback some clients send
+}
 
 router = APIRouter()
 
@@ -118,7 +128,9 @@ def _process_large_file_bg(
 # ---------------------------------------------------------------------------
 
 @router.post("/upload")
+@limiter.limit("30/minute")
 async def upload_file(
+    request: Request,
     background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
     source_crs: str = "4326",
@@ -128,10 +140,20 @@ async def upload_file(
     db: Session = Depends(deps.get_db),
     current_user: User = Depends(deps.get_verified_user),
 ):
+    # Extension check
     if not file.filename.endswith(('.csv', '.xlsx', '.xls')):
         raise HTTPException(status_code=400, detail="Invalid file format. Only CSV and Excel are supported.")
 
+    # MIME type check
+    if file.content_type and file.content_type not in ALLOWED_CONTENT_TYPES:
+        raise HTTPException(status_code=400, detail=f"Invalid content type: {file.content_type}")
+
     file_bytes = await file.read()
+
+    # File size check
+    max_bytes = settings.MAX_UPLOAD_SIZE_MB * 1024 * 1024
+    if len(file_bytes) > max_bytes:
+        raise HTTPException(status_code=413, detail=f"File too large. Maximum size is {settings.MAX_UPLOAD_SIZE_MB}MB.")
 
     # Parse once to count rows (no disk write)
     try:
