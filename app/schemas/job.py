@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Optional, List, Dict, Any
 from datetime import datetime
 from pydantic import BaseModel
 
@@ -17,6 +17,7 @@ class Job(JobBase):
     status: str
     created_at: datetime
     error_message: Optional[str] = None
+    preview_data: Optional[List[Dict[str, Any]]] = None
 
     class Config:
         from_attributes = True

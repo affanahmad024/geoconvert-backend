@@ -16,6 +16,12 @@ class JobStatus(str, enum.Enum):
     COMPLETED = "completed"
     FAILED = "failed"
 
+class PaymentStatus(str, enum.Enum):
+    PENDING = "pending"
+    COMPLETED = "completed"
+    FAILED = "failed"
+    REFUNDED = "refunded"
+
 class User(Base):
     __tablename__ = "users"
 
@@ -24,12 +30,15 @@ class User(Base):
     hashed_password = Column(String, nullable=False)
     full_name = Column(String)
     company = Column(String)
-    tier = Column(String, default=UserTier.FREE.value) # Using String to avoid enum issues for simplicity, but could use Enum type
+    tier = Column(String, default=UserTier.FREE.value)
     is_active = Column(Boolean, default=True)
+    is_email_verified = Column(Boolean, default=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     usage = relationship("UserUsage", back_populates="user", uselist=False)
     jobs = relationship("ConversionJob", back_populates="user")
+    payments = relationship("Payment", back_populates="user")
+    email_verifications = relationship("EmailVerification", back_populates="user")
 
 class UserUsage(Base):
     __tablename__ = "user_usage"
@@ -57,3 +66,33 @@ class ConversionJob(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
 
     user = relationship("User", back_populates="jobs")
+
+class Payment(Base):
+    __tablename__ = "payments"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    razorpay_order_id = Column(String, unique=True, index=True)
+    razorpay_payment_id = Column(String, unique=True, nullable=True, index=True)
+    razorpay_signature = Column(String, nullable=True)
+    amount = Column(Integer)  # Amount in paise (INR * 100)
+    currency = Column(String, default="INR")
+    tier = Column(String)  # BASIC, PRO, PREMIUM
+    status = Column(String, default=PaymentStatus.PENDING)
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+    updated_at = Column(DateTime(timezone=True), onupdate=func.now())
+
+    user = relationship("User", back_populates="payments")
+
+class EmailVerification(Base):
+    __tablename__ = "email_verifications"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id"))
+    token = Column(String, unique=True, index=True)
+    verification_type = Column(String)  # 'email_verification' or 'password_reset'
+    is_used = Column(Boolean, default=False)
+    expires_at = Column(DateTime(timezone=True))
+    created_at = Column(DateTime(timezone=True), server_default=func.now())
+
+    user = relationship("User", back_populates="email_verifications")

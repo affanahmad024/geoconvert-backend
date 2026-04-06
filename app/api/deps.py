@@ -40,3 +40,17 @@ def get_current_user(
     if not user:
         raise HTTPException(status_code=404, detail="User not found")
     return user
+
+def get_verified_user(
+    current_user: User = Depends(get_current_user)
+) -> User:
+    """
+    Get current user and ensure email is verified.
+    Use this for protected endpoints that require email verification.
+    """
+    if not current_user.is_email_verified:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Please verify your email address to access this feature. Check your inbox for the verification link."
+        )
+    return current_user

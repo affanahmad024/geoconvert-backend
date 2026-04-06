@@ -7,7 +7,7 @@ class Settings(BaseSettings):
     API_V1_STR: str = "/api/v1"
     SECRET_KEY: str = "CHANGE_THIS_TO_A_SECURE_SECRET_KEY"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
-    
+
     # Database
     POSTGRES_SERVER: str
     POSTGRES_USER: str
@@ -31,10 +31,44 @@ class Settings(BaseSettings):
         elif isinstance(v, (list, str)):
             return v
         raise ValueError(v)
-    
+
     # File Storage
     UPLOAD_DIR: str = "./uploads"
     PROCESSED_DIR: str = "./processed"
+
+    # Razorpay Payment Gateway
+    RAZORPAY_KEY_ID: str = "your_razorpay_key_id_here"
+    RAZORPAY_KEY_SECRET: str = "your_razorpay_key_secret_here"
+    RAZORPAY_WEBHOOK_SECRET: str = "your_razorpay_webhook_secret_here"
+
+    # Pricing Configuration (in INR per month)
+    BASIC_TIER_PRICE: int = 299
+    PRO_TIER_PRICE: int = 999
+    PREMIUM_TIER_PRICE: int = 2999
+
+    # Usage Limits (rows per month)
+    FREE_TIER_LIMIT: int = 500
+    BASIC_TIER_LIMIT: int = 10000
+    PRO_TIER_LIMIT: int = 100000
+    PREMIUM_TIER_LIMIT: int = -1  # -1 means unlimited
+
+    # Email Service (Mailjet)
+    MAILJET_API_KEY: str = ""
+    MAILJET_SECRET_KEY: str = ""
+    MAILJET_FROM_EMAIL: str = "noreply@geoconvert.com"
+    MAILJET_FROM_NAME: str = "GeoConvert"
+
+    # Email Verification
+    EMAIL_VERIFICATION_EXPIRE_MINUTES: int = 1440  # 24 hours
+    PASSWORD_RESET_EXPIRE_MINUTES: int = 60  # 1 hour
+
+    # Frontend URL (for email links)
+    FRONTEND_URL: str = "http://localhost:5173"
+
+    # Google OAuth
+    GOOGLE_CLIENT_ID: str = "your_google_client_id_here"
+    GOOGLE_CLIENT_SECRET: str = "your_google_client_secret_here"
+    GOOGLE_REDIRECT_URI: str = "http://localhost:8000/api/v1/auth/google/callback"
 
     class Config:
         case_sensitive = True
