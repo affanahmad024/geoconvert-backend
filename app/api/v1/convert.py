@@ -260,27 +260,46 @@ def search_crs(q: str = ""):
     from pyproj.database import query_crs_info
     from pyproj.enums import PJType
 
-    if not q:
+    if not q or len(q.strip()) < 2:
         return []
 
     try:
-        results_proj = query_crs_info(database=None, auth_name="EPSG", pj_types=[PJType.PROJECTED_CRS], keywords=q)
-        results_geo = query_crs_info(database=None, auth_name="EPSG", pj_types=[PJType.GEOGRAPHIC_2D_CRS], keywords=q)
-        combined = (list(results_proj) + list(results_geo))[:20]
+        pj_types = [PJType.PROJECTED_CRS, PJType.GEOGRAPHIC_2D_CRS]
+        all_results = []
+        for pj_type in pj_types:
+            all_results.extend(query_crs_info(auth_name="EPSG", pj_types=[pj_type]))
+
+        q_lower = q.strip().lower()
+
+        def matches(r):
+            code = str(r.code or "").lower()
+            name = str(r.name or "").lower()
+            authority = getattr(r, "auth_name", "EPSG")
+            full_code = f"{authority}:{code}".lower() if code else code
+            return q_lower in code or q_lower in name or q_lower in full_code
+
+        def get_crs_type(r):
+            if hasattr(r, "type"):
+                return r.type
+            if hasattr(r, "type_"):
+                return r.type_
+            return None
+
+        filtered = [r for r in all_results if matches(r)]
 
         return [
             {
-                "code": res.code,
-                "name": res.name,
-                "area": res.area_of_use.name if res.area_of_use else "Unknown",
-                "type": str(res.type).split('.')[-1],
-                "unit": "meters" if res.type == PJType.PROJECTED_CRS else "degrees",
+                "code": r.code,
+                "name": r.name or "Unknown",
+                "area": r.area_of_use.name if r.area_of_use else "Unknown",
+                "type": str(get_crs_type(r)).split('.')[-1],
+                "unit": "meters" if get_crs_type(r) == PJType.PROJECTED_CRS else "degrees",
             }
-            for res in combined
+            for r in filtered[:20]
         ]
     except Exception as e:
         print(f"Error searching CRS: {e}")
-        return []
+        raise HTTPException(status_code=500, detail="Unable to search CRS at this time.")
 
 
 @router.get("/status/{job_id}")
