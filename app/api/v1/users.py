@@ -1,5 +1,5 @@
 from typing import Any
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import secrets
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel
@@ -49,7 +49,7 @@ def create_user(
     user = crud_user.create_user(db, user=user_in)
 
     verification_token = secrets.token_urlsafe(32)
-    expires_at = datetime.utcnow() + timedelta(minutes=settings.EMAIL_VERIFICATION_EXPIRE_MINUTES)
+    expires_at = datetime.now(timezone.utc) + timedelta(minutes=settings.EMAIL_VERIFICATION_EXPIRE_MINUTES)
 
     email_verification = EmailVerification(
         user_id=user.id,
@@ -79,7 +79,7 @@ def verify_email(token: str, db: Session = Depends(deps.get_db)):
 
     if not verification:
         raise HTTPException(status_code=400, detail="Invalid or expired verification token")
-    if datetime.utcnow() > verification.expires_at:
+    if datetime.now(timezone.utc) > verification.expires_at:
         raise HTTPException(status_code=400, detail="Verification token has expired")
 
     user = db.query(User).filter(User.id == verification.user_id).first()
@@ -115,7 +115,7 @@ def resend_verification_email(
     ).update({"is_used": True})
 
     verification_token = secrets.token_urlsafe(32)
-    expires_at = datetime.utcnow() + timedelta(minutes=settings.EMAIL_VERIFICATION_EXPIRE_MINUTES)
+    expires_at = datetime.now(timezone.utc) + timedelta(minutes=settings.EMAIL_VERIFICATION_EXPIRE_MINUTES)
 
     db.add(EmailVerification(
         user_id=user.id,
@@ -145,7 +145,7 @@ def request_password_reset(
         return {"message": "If the email exists, a password reset link has been sent"}
 
     reset_token = secrets.token_urlsafe(32)
-    expires_at = datetime.utcnow() + timedelta(minutes=settings.PASSWORD_RESET_EXPIRE_MINUTES)
+    expires_at = datetime.now(timezone.utc) + timedelta(minutes=settings.PASSWORD_RESET_EXPIRE_MINUTES)
 
     db.add(EmailVerification(
         user_id=user.id,
@@ -173,7 +173,7 @@ def reset_password(body: ResetPasswordBody, db: Session = Depends(deps.get_db)):
 
     if not reset:
         raise HTTPException(status_code=400, detail="Invalid or expired reset token")
-    if datetime.utcnow() > reset.expires_at:
+    if datetime.now(timezone.utc) > reset.expires_at:
         raise HTTPException(status_code=400, detail="Reset token has expired")
 
     user = db.query(User).filter(User.id == reset.user_id).first()

@@ -57,54 +57,85 @@ def send_verification_email(to_email: str, to_name: str, verification_token: str
     verification_link = f"{settings.FRONTEND_URL}/verify-email?token={verification_token}"
 
     subject = "Verify Your Email - GeoConvert"
-    html_content = f"""
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <style>
-            body {{ font-family: Arial, sans-serif; line-height: 1.6; color: #333; }}
-            .container {{ max-width: 600px; margin: 0 auto; padding: 20px; }}
-            .header {{ background-color: #4F46E5; color: white; padding: 20px; text-align: center; }}
-            .content {{ background-color: #f9f9f9; padding: 30px; }}
-            .button {{ display: inline-block; padding: 12px 30px; background-color: #4F46E5; color: white; text-decoration: none; border-radius: 5px; margin: 20px 0; }}
-            .footer {{ text-align: center; padding: 20px; font-size: 12px; color: #666; }}
-        </style>
-    </head>
-    <body>
-        <div class="container">
-            <div class="header">
-                <h1>Welcome to GeoConvert!</h1>
-            </div>
-            <div class="content">
-                <h2>Hello {to_name},</h2>
-                <p>Thank you for signing up for GeoConvert. Please verify your email address to get started.</p>
-                <p>Click the button below to verify your email:</p>
-                <a href="{verification_link}" class="button">Verify Email Address</a>
-                <p>Or copy and paste this link in your browser:</p>
-                <p style="word-break: break-all; color: #4F46E5;">{verification_link}</p>
-                <p>This link will expire in 24 hours.</p>
-                <p>If you didn't create an account with GeoConvert, you can safely ignore this email.</p>
-            </div>
-            <div class="footer">
-                <p>© 2026 GeoConvert. All rights reserved.</p>
-            </div>
-        </div>
-    </body>
-    </html>
-    """
+    html_content = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Verify Your Email</title>
+  <style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');</style>
+</head>
+<body style="margin:0;padding:0;background-color:#0f172a;font-family:'Inter',Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#0f172a;padding:40px 20px;">
+    <tr><td align="center">
+      <table width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;">
 
-    text_content = f"""
-    Welcome to GeoConvert!
+        <!-- Header -->
+        <tr><td style="background:linear-gradient(135deg,#4f46e5 0%,#6366f1 60%,#06b6d4 100%);border-radius:16px 16px 0 0;padding:36px 40px;text-align:center;">
+          <div style="display:inline-block;background:rgba(255,255,255,0.15);border-radius:14px;padding:10px 14px;font-size:26px;margin-bottom:14px;">🌍</div>
+          <h1 style="margin:0;color:#ffffff;font-size:22px;font-weight:700;letter-spacing:-0.3px;">GeoConvert</h1>
+          <p style="margin:6px 0 0;color:rgba(255,255,255,0.7);font-size:13px;">Coordinate System Conversion</p>
+        </td></tr>
 
-    Hello {to_name},
+        <!-- Body -->
+        <tr><td style="background:#1e293b;padding:40px;border:1px solid rgba(99,102,241,0.2);border-top:none;border-radius:0 0 16px 16px;">
 
-    Thank you for signing up. Please verify your email address by clicking the link below:
-    {verification_link}
+          <div style="text-align:center;margin-bottom:24px;">
+            <div style="display:inline-block;background:rgba(99,102,241,0.1);border:1px solid rgba(99,102,241,0.25);border-radius:50%;width:60px;height:60px;line-height:60px;font-size:26px;">✉️</div>
+          </div>
 
-    This link will expire in 24 hours.
+          <h2 style="margin:0 0 10px;color:#f1f5f9;font-size:20px;font-weight:700;text-align:center;">Verify your email address</h2>
+          <p style="margin:0 0 28px;color:#94a3b8;font-size:15px;text-align:center;line-height:1.6;">
+            Hi <span style="color:#e2e8f0;font-weight:600;">{to_name}</span>, thanks for signing up!<br>
+            Click the button below to activate your account.
+          </p>
 
-    If you didn't create an account, you can safely ignore this email.
-    """
+          <div style="text-align:center;margin:28px 0;">
+            <a href="{verification_link}"
+               style="display:inline-block;padding:14px 36px;background:linear-gradient(135deg,#6366f1,#4f46e5);color:#ffffff;text-decoration:none;border-radius:12px;font-size:15px;font-weight:600;letter-spacing:0.2px;box-shadow:0 4px 20px rgba(99,102,241,0.4);">
+              Verify Email Address
+            </a>
+          </div>
+
+          <div style="border-top:1px solid rgba(99,102,241,0.12);margin:28px 0;"></div>
+
+          <p style="margin:0 0 8px;color:#64748b;font-size:13px;text-align:center;">Or copy and paste this link in your browser:</p>
+          <p style="margin:0 0 28px;word-break:break-all;text-align:center;font-size:12px;">
+            <a href="{verification_link}" style="color:#818cf8;text-decoration:none;">{verification_link}</a>
+          </p>
+
+          <div style="background:rgba(99,102,241,0.07);border:1px solid rgba(99,102,241,0.15);border-radius:10px;padding:16px 20px;">
+            <p style="margin:0;color:#94a3b8;font-size:13px;text-align:center;line-height:1.6;">
+              ⏱ This link expires in <strong style="color:#e2e8f0;">24 hours</strong>.<br>
+              If you didn't create an account, you can safely ignore this email.
+            </p>
+          </div>
+
+        </td></tr>
+
+        <!-- Footer -->
+        <tr><td style="padding:24px 40px;text-align:center;">
+          <p style="margin:0 0 6px;color:#475569;font-size:12px;">© 2026 GeoConvert. All rights reserved.</p>
+          <p style="margin:0;color:#334155;font-size:12px;">Need help? <a href="mailto:support@geoconvert.com" style="color:#6366f1;text-decoration:none;">support@geoconvert.com</a></p>
+        </td></tr>
+
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>"""
+
+    text_content = f"""Welcome to GeoConvert!
+
+Hello {to_name},
+
+Thank you for signing up. Please verify your email address by clicking the link below:
+{verification_link}
+
+This link will expire in 24 hours.
+
+If you didn't create an account, you can safely ignore this email.
+"""
 
     return send_email(to_email, to_name, subject, html_content, text_content)
 
@@ -113,125 +144,178 @@ def send_password_reset_email(to_email: str, to_name: str, reset_token: str):
     reset_link = f"{settings.FRONTEND_URL}/reset-password?token={reset_token}"
 
     subject = "Reset Your Password - GeoConvert"
-    html_content = f"""
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <style>
-            body {{ font-family: Arial, sans-serif; line-height: 1.6; color: #333; }}
-            .container {{ max-width: 600px; margin: 0 auto; padding: 20px; }}
-            .header {{ background-color: #4F46E5; color: white; padding: 20px; text-align: center; }}
-            .content {{ background-color: #f9f9f9; padding: 30px; }}
-            .button {{ display: inline-block; padding: 12px 30px; background-color: #4F46E5; color: white; text-decoration: none; border-radius: 5px; margin: 20px 0; }}
-            .footer {{ text-align: center; padding: 20px; font-size: 12px; color: #666; }}
-            .warning {{ background-color: #FEF3C7; padding: 15px; border-radius: 5px; margin: 20px 0; }}
-        </style>
-    </head>
-    <body>
-        <div class="container">
-            <div class="header">
-                <h1>Password Reset Request</h1>
-            </div>
-            <div class="content">
-                <h2>Hello {to_name},</h2>
-                <p>We received a request to reset your password for your GeoConvert account.</p>
-                <p>Click the button below to reset your password:</p>
-                <a href="{reset_link}" class="button">Reset Password</a>
-                <p>Or copy and paste this link in your browser:</p>
-                <p style="word-break: break-all; color: #4F46E5;">{reset_link}</p>
-                <div class="warning">
-                    <strong>⚠️ Security Notice:</strong>
-                    <p>This link will expire in 1 hour for security reasons.</p>
-                    <p>If you didn't request a password reset, please ignore this email and your password will remain unchanged.</p>
-                </div>
-            </div>
-            <div class="footer">
-                <p>© 2026 GeoConvert. All rights reserved.</p>
-            </div>
-        </div>
-    </body>
-    </html>
-    """
+    html_content = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Reset Your Password</title>
+  <style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');</style>
+</head>
+<body style="margin:0;padding:0;background-color:#0f172a;font-family:'Inter',Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#0f172a;padding:40px 20px;">
+    <tr><td align="center">
+      <table width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;">
 
-    text_content = f"""
-    Password Reset Request - GeoConvert
+        <!-- Header -->
+        <tr><td style="background:linear-gradient(135deg,#4f46e5 0%,#6366f1 60%,#06b6d4 100%);border-radius:16px 16px 0 0;padding:36px 40px;text-align:center;">
+          <div style="display:inline-block;background:rgba(255,255,255,0.15);border-radius:14px;padding:10px 14px;font-size:26px;margin-bottom:14px;">🌍</div>
+          <h1 style="margin:0;color:#ffffff;font-size:22px;font-weight:700;letter-spacing:-0.3px;">GeoConvert</h1>
+          <p style="margin:6px 0 0;color:rgba(255,255,255,0.7);font-size:13px;">Coordinate System Conversion</p>
+        </td></tr>
 
-    Hello {to_name},
+        <!-- Body -->
+        <tr><td style="background:#1e293b;padding:40px;border:1px solid rgba(99,102,241,0.2);border-top:none;border-radius:0 0 16px 16px;">
 
-    We received a request to reset your password. Click the link below to reset it:
-    {reset_link}
+          <div style="text-align:center;margin-bottom:24px;">
+            <div style="display:inline-block;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.25);border-radius:50%;width:60px;height:60px;line-height:60px;font-size:26px;">🔐</div>
+          </div>
 
-    This link will expire in 1 hour.
+          <h2 style="margin:0 0 10px;color:#f1f5f9;font-size:20px;font-weight:700;text-align:center;">Password reset request</h2>
+          <p style="margin:0 0 28px;color:#94a3b8;font-size:15px;text-align:center;line-height:1.6;">
+            Hi <span style="color:#e2e8f0;font-weight:600;">{to_name}</span>,<br>
+            We received a request to reset your GeoConvert password.
+          </p>
 
-    If you didn't request this, you can safely ignore this email.
-    """
+          <div style="text-align:center;margin:28px 0;">
+            <a href="{reset_link}"
+               style="display:inline-block;padding:14px 36px;background:linear-gradient(135deg,#6366f1,#4f46e5);color:#ffffff;text-decoration:none;border-radius:12px;font-size:15px;font-weight:600;letter-spacing:0.2px;box-shadow:0 4px 20px rgba(99,102,241,0.4);">
+              Reset Password
+            </a>
+          </div>
+
+          <div style="border-top:1px solid rgba(99,102,241,0.12);margin:28px 0;"></div>
+
+          <p style="margin:0 0 8px;color:#64748b;font-size:13px;text-align:center;">Or copy and paste this link in your browser:</p>
+          <p style="margin:0 0 28px;word-break:break-all;text-align:center;font-size:12px;">
+            <a href="{reset_link}" style="color:#818cf8;text-decoration:none;">{reset_link}</a>
+          </p>
+
+          <div style="background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.2);border-radius:10px;padding:16px 20px;">
+            <p style="margin:0;color:#94a3b8;font-size:13px;text-align:center;line-height:1.6;">
+              ⚠️ This link expires in <strong style="color:#fbbf24;">1 hour</strong> for security reasons.<br>
+              If you didn't request this, your password will remain unchanged.
+            </p>
+          </div>
+
+        </td></tr>
+
+        <!-- Footer -->
+        <tr><td style="padding:24px 40px;text-align:center;">
+          <p style="margin:0 0 6px;color:#475569;font-size:12px;">© 2026 GeoConvert. All rights reserved.</p>
+          <p style="margin:0;color:#334155;font-size:12px;">Need help? <a href="mailto:support@geoconvert.com" style="color:#6366f1;text-decoration:none;">support@geoconvert.com</a></p>
+        </td></tr>
+
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>"""
+
+    text_content = f"""Password Reset Request - GeoConvert
+
+Hello {to_name},
+
+We received a request to reset your password. Click the link below to reset it:
+{reset_link}
+
+This link will expire in 1 hour.
+
+If you didn't request this, you can safely ignore this email.
+"""
 
     return send_email(to_email, to_name, subject, html_content, text_content)
 
 def send_welcome_email(to_email: str, to_name: str):
     """Send welcome email after email verification"""
     subject = "Welcome to GeoConvert!"
-    html_content = f"""
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <style>
-            body {{ font-family: Arial, sans-serif; line-height: 1.6; color: #333; }}
-            .container {{ max-width: 600px; margin: 0 auto; padding: 20px; }}
-            .header {{ background-color: #4F46E5; color: white; padding: 20px; text-align: center; }}
-            .content {{ background-color: #f9f9f9; padding: 30px; }}
-            .feature {{ padding: 15px; margin: 10px 0; background: white; border-left: 4px solid #4F46E5; }}
-            .button {{ display: inline-block; padding: 12px 30px; background-color: #4F46E5; color: white; text-decoration: none; border-radius: 5px; margin: 20px 0; }}
-            .footer {{ text-align: center; padding: 20px; font-size: 12px; color: #666; }}
-        </style>
-    </head>
-    <body>
-        <div class="container">
-            <div class="header">
-                <h1>🎉 Welcome to GeoConvert!</h1>
-            </div>
-            <div class="content">
-                <h2>Hello {to_name},</h2>
-                <p>Your email has been verified! You're all set to start converting coordinate systems.</p>
+    html_content = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Welcome to GeoConvert!</title>
+  <style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');</style>
+</head>
+<body style="margin:0;padding:0;background-color:#0f172a;font-family:'Inter',Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#0f172a;padding:40px 20px;">
+    <tr><td align="center">
+      <table width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;">
 
-                <h3>What you can do with GeoConvert:</h3>
-                <div class="feature">
-                    <strong>🗺️ Convert Coordinates</strong>
-                    <p>Transform between different coordinate reference systems with ease</p>
-                </div>
-                <div class="feature">
-                    <strong>📊 Batch Processing</strong>
-                    <p>Upload CSV or Excel files and convert thousands of coordinates at once</p>
-                </div>
-                <div class="feature">
-                    <strong>💾 Download Results</strong>
-                    <p>Get your converted data in the same format you uploaded</p>
-                </div>
+        <!-- Header -->
+        <tr><td style="background:linear-gradient(135deg,#4f46e5 0%,#6366f1 60%,#06b6d4 100%);border-radius:16px 16px 0 0;padding:36px 40px;text-align:center;">
+          <div style="display:inline-block;background:rgba(255,255,255,0.15);border-radius:14px;padding:10px 14px;font-size:26px;margin-bottom:14px;">🌍</div>
+          <h1 style="margin:0;color:#ffffff;font-size:22px;font-weight:700;letter-spacing:-0.3px;">GeoConvert</h1>
+          <p style="margin:6px 0 0;color:rgba(255,255,255,0.7);font-size:13px;">Coordinate System Conversion</p>
+        </td></tr>
 
-                <p>Your FREE tier includes {settings.FREE_TIER_LIMIT} rows per month.</p>
-                <p>Ready to get started?</p>
-                <a href="{settings.FRONTEND_URL}" class="button">Start Converting</a>
-            </div>
-            <div class="footer">
-                <p>© 2026 GeoConvert. All rights reserved.</p>
-                <p>Need help? Contact us at support@geoconvert.com</p>
-            </div>
-        </div>
-    </body>
-    </html>
-    """
+        <!-- Body -->
+        <tr><td style="background:#1e293b;padding:40px;border:1px solid rgba(99,102,241,0.2);border-top:none;border-radius:0 0 16px 16px;">
 
-    text_content = f"""
-    Welcome to GeoConvert!
+          <div style="text-align:center;margin-bottom:24px;">
+            <div style="display:inline-block;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);border-radius:50%;width:60px;height:60px;line-height:60px;font-size:26px;">🎉</div>
+          </div>
 
-    Hello {to_name},
+          <h2 style="margin:0 0 10px;color:#f1f5f9;font-size:20px;font-weight:700;text-align:center;">You're all set, {to_name}!</h2>
+          <p style="margin:0 0 32px;color:#94a3b8;font-size:15px;text-align:center;line-height:1.6;">
+            Your email has been verified. Welcome to GeoConvert —<br>start transforming coordinates in seconds.
+          </p>
 
-    Your email has been verified! You're all set to start converting coordinate systems.
+          <!-- Feature cards -->
+          <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:28px;">
+            <tr><td style="background:rgba(99,102,241,0.07);border:1px solid rgba(99,102,241,0.15);border-radius:10px;padding:14px 18px;margin-bottom:10px;">
+              <p style="margin:0;color:#e2e8f0;font-size:14px;font-weight:600;">🗺️ Convert Coordinates</p>
+              <p style="margin:4px 0 0;color:#64748b;font-size:13px;">Transform between coordinate reference systems with ease.</p>
+            </td></tr>
+          </table>
+          <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:10px;">
+            <tr><td style="background:rgba(99,102,241,0.07);border:1px solid rgba(99,102,241,0.15);border-radius:10px;padding:14px 18px;">
+              <p style="margin:0;color:#e2e8f0;font-size:14px;font-weight:600;">📊 Batch Processing</p>
+              <p style="margin:4px 0 0;color:#64748b;font-size:13px;">Upload CSV or Excel files and convert thousands of rows at once.</p>
+            </td></tr>
+          </table>
+          <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:32px;">
+            <tr><td style="background:rgba(99,102,241,0.07);border:1px solid rgba(99,102,241,0.15);border-radius:10px;padding:14px 18px;">
+              <p style="margin:0;color:#e2e8f0;font-size:14px;font-weight:600;">💾 Download Results</p>
+              <p style="margin:4px 0 0;color:#64748b;font-size:13px;">Get your converted data back in the same format you uploaded.</p>
+            </td></tr>
+          </table>
 
-    Your FREE tier includes {settings.FREE_TIER_LIMIT} rows per month.
+          <div style="background:rgba(16,185,129,0.07);border:1px solid rgba(16,185,129,0.2);border-radius:10px;padding:14px 20px;margin-bottom:28px;text-align:center;">
+            <p style="margin:0;color:#94a3b8;font-size:13px;">Your <strong style="color:#34d399;">FREE</strong> tier includes <strong style="color:#34d399;">{settings.FREE_TIER_LIMIT} rows</strong> per month.</p>
+          </div>
 
-    Visit {settings.FRONTEND_URL} to get started!
-    """
+          <div style="text-align:center;">
+            <a href="{settings.FRONTEND_URL}"
+               style="display:inline-block;padding:14px 36px;background:linear-gradient(135deg,#6366f1,#4f46e5);color:#ffffff;text-decoration:none;border-radius:12px;font-size:15px;font-weight:600;letter-spacing:0.2px;box-shadow:0 4px 20px rgba(99,102,241,0.4);">
+              Start Converting
+            </a>
+          </div>
+
+        </td></tr>
+
+        <!-- Footer -->
+        <tr><td style="padding:24px 40px;text-align:center;">
+          <p style="margin:0 0 6px;color:#475569;font-size:12px;">© 2026 GeoConvert. All rights reserved.</p>
+          <p style="margin:0;color:#334155;font-size:12px;">Need help? <a href="mailto:support@geoconvert.com" style="color:#6366f1;text-decoration:none;">support@geoconvert.com</a></p>
+        </td></tr>
+
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>"""
+
+    text_content = f"""Welcome to GeoConvert!
+
+Hello {to_name},
+
+Your email has been verified! You're all set to start converting coordinate systems.
+
+Your FREE tier includes {settings.FREE_TIER_LIMIT} rows per month.
+
+Visit {settings.FRONTEND_URL} to get started!
+"""
 
     return send_email(to_email, to_name, subject, html_content, text_content)
 
@@ -246,47 +330,68 @@ def send_tier_upgrade_confirmation(to_email: str, to_name: str, tier: str):
     limit = tier_limits.get(tier.lower(), "Unknown")
 
     subject = f"Subscription Confirmed - {tier.upper()} Plan"
-    html_content = f"""
-    <!DOCTYPE html>
-    <html>
-    <head>
-        <style>
-            body {{ font-family: Arial, sans-serif; line-height: 1.6; color: #333; }}
-            .container {{ max-width: 600px; margin: 0 auto; padding: 20px; }}
-            .header {{ background-color: #10B981; color: white; padding: 20px; text-align: center; }}
-            .content {{ background-color: #f9f9f9; padding: 30px; }}
-            .button {{ display: inline-block; padding: 12px 30px; background-color: #4F46E5; color: white; text-decoration: none; border-radius: 5px; margin: 20px 0; }}
-            .footer {{ text-align: center; padding: 20px; font-size: 12px; color: #666; }}
-            .highlight {{ background-color: #DBEAFE; padding: 20px; border-radius: 5px; margin: 20px 0; text-align: center; }}
-        </style>
-    </head>
-    <body>
-        <div class="container">
-            <div class="header">
-                <h1>✅ Payment Successful!</h1>
-            </div>
-            <div class="content">
-                <h2>Hello {to_name},</h2>
-                <p>Thank you for upgrading to the <strong>{tier.upper()}</strong> plan!</p>
+    html_content = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Subscription Confirmed</title>
+  <style>@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');</style>
+</head>
+<body style="margin:0;padding:0;background-color:#0f172a;font-family:'Inter',Arial,sans-serif;">
+  <table width="100%" cellpadding="0" cellspacing="0" style="background-color:#0f172a;padding:40px 20px;">
+    <tr><td align="center">
+      <table width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;">
 
-                <div class="highlight">
-                    <h3>Your New Limit</h3>
-                    <p style="font-size: 32px; font-weight: bold; color: #4F46E5; margin: 10px 0;">{limit}</p>
-                    <p>rows per month</p>
-                </div>
+        <!-- Header -->
+        <tr><td style="background:linear-gradient(135deg,#4f46e5 0%,#6366f1 60%,#06b6d4 100%);border-radius:16px 16px 0 0;padding:36px 40px;text-align:center;">
+          <div style="display:inline-block;background:rgba(255,255,255,0.15);border-radius:14px;padding:10px 14px;font-size:26px;margin-bottom:14px;">🌍</div>
+          <h1 style="margin:0;color:#ffffff;font-size:22px;font-weight:700;letter-spacing:-0.3px;">GeoConvert</h1>
+          <p style="margin:6px 0 0;color:rgba(255,255,255,0.7);font-size:13px;">Coordinate System Conversion</p>
+        </td></tr>
 
-                <p>Your subscription is now active and you can start using your increased conversion limits immediately.</p>
+        <!-- Body -->
+        <tr><td style="background:#1e293b;padding:40px;border:1px solid rgba(99,102,241,0.2);border-top:none;border-radius:0 0 16px 16px;">
 
-                <a href="{settings.FRONTEND_URL}" class="button">Start Converting</a>
+          <div style="text-align:center;margin-bottom:24px;">
+            <div style="display:inline-block;background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.25);border-radius:50%;width:60px;height:60px;line-height:60px;font-size:26px;">✅</div>
+          </div>
 
-                <p>Thank you for choosing GeoConvert!</p>
-            </div>
-            <div class="footer">
-                <p>© 2026 GeoConvert. All rights reserved.</p>
-            </div>
-        </div>
-    </body>
-    </html>
-    """
+          <h2 style="margin:0 0 10px;color:#f1f5f9;font-size:20px;font-weight:700;text-align:center;">Payment successful!</h2>
+          <p style="margin:0 0 28px;color:#94a3b8;font-size:15px;text-align:center;line-height:1.6;">
+            Hi <span style="color:#e2e8f0;font-weight:600;">{to_name}</span>, you're now on the<br>
+            <span style="color:#34d399;font-weight:700;">{tier.upper()}</span> plan.
+          </p>
+
+          <div style="background:rgba(99,102,241,0.07);border:1px solid rgba(99,102,241,0.2);border-radius:12px;padding:24px;margin-bottom:28px;text-align:center;">
+            <p style="margin:0 0 4px;color:#64748b;font-size:13px;text-transform:uppercase;letter-spacing:0.05em;font-weight:600;">Your monthly limit</p>
+            <p style="margin:0;color:#818cf8;font-size:40px;font-weight:700;line-height:1.2;">{limit}</p>
+            <p style="margin:4px 0 0;color:#64748b;font-size:13px;">rows per month</p>
+          </div>
+
+          <p style="margin:0 0 28px;color:#94a3b8;font-size:14px;text-align:center;line-height:1.6;">
+            Your subscription is active and increased limits apply immediately.
+          </p>
+
+          <div style="text-align:center;">
+            <a href="{settings.FRONTEND_URL}"
+               style="display:inline-block;padding:14px 36px;background:linear-gradient(135deg,#6366f1,#4f46e5);color:#ffffff;text-decoration:none;border-radius:12px;font-size:15px;font-weight:600;letter-spacing:0.2px;box-shadow:0 4px 20px rgba(99,102,241,0.4);">
+              Start Converting
+            </a>
+          </div>
+
+        </td></tr>
+
+        <!-- Footer -->
+        <tr><td style="padding:24px 40px;text-align:center;">
+          <p style="margin:0 0 6px;color:#475569;font-size:12px;">© 2026 GeoConvert. All rights reserved.</p>
+          <p style="margin:0;color:#334155;font-size:12px;">Need help? <a href="mailto:support@geoconvert.com" style="color:#6366f1;text-decoration:none;">support@geoconvert.com</a></p>
+        </td></tr>
+
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>"""
 
     return send_email(to_email, to_name, subject, html_content, text_content="")
