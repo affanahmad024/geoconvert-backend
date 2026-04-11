@@ -46,6 +46,7 @@ class UserUsage(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id"))
     rows_used_this_month = Column(Integer, default=0)
+    rows_used_total = Column(Integer, default=0)    # cumulative all-time, never resets
     reset_date = Column(DateTime)
     
     user = relationship("User", back_populates="usage")

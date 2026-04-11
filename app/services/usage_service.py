@@ -70,6 +70,7 @@ def track_usage(db: Session, user_id: int, rows_processed: int):
         usage = initialize_user_usage(db, user_id)
 
     usage.rows_used_this_month += rows_processed
+    usage.rows_used_total += rows_processed
     db.commit()
     db.refresh(usage)
     return usage
@@ -103,7 +104,8 @@ def get_usage_stats(db: Session, user: User) -> dict:
     tier_limit = get_tier_limit(user.tier)
 
     return {
-        "rows_used": usage.rows_used_this_month,
+        "rows_used_this_month": usage.rows_used_this_month,
+        "rows_used_total": usage.rows_used_total,
         "tier_limit": tier_limit if tier_limit != -1 else "Unlimited",
         "remaining": tier_limit - usage.rows_used_this_month if tier_limit != -1 else "Unlimited",
         "reset_date": usage.reset_date.isoformat() if usage.reset_date else None,
