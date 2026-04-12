@@ -30,6 +30,10 @@ class ResetPasswordBody(BaseModel):
     token: str
     new_password: str
 
+class ChangePasswordBody(BaseModel):
+    current_password: str
+    new_password: str
+
 
 # ---------------------------------------------------------------------------
 # Endpoints
@@ -191,6 +195,22 @@ def reset_password(body: ResetPasswordBody, db: Session = Depends(deps.get_db)):
 @router.get("/me", response_model=user_schema.User)
 def read_user_me(current_user: User = Depends(deps.get_current_user)) -> Any:
     return current_user
+
+
+@router.post("/me/change-password")
+def change_password(
+    body: ChangePasswordBody,
+    db: Session = Depends(deps.get_db),
+    current_user: User = Depends(deps.get_current_user),
+) -> Any:
+    from app.core import security
+    if not security.verify_password(body.current_password, current_user.hashed_password):
+        raise HTTPException(status_code=400, detail="Current password is incorrect")
+    if len(body.new_password) < 8:
+        raise HTTPException(status_code=400, detail="New password must be at least 8 characters")
+    current_user.hashed_password = security.get_password_hash(body.new_password)
+    db.commit()
+    return {"message": "Password changed successfully"}
 
 
 @router.patch("/me", response_model=user_schema.User)
